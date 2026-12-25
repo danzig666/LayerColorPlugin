@@ -587,7 +587,7 @@ class LayerColorDelegate(QStyledItemDelegate):
         # inspecting a layer's provider) are remembered rather than redone.
         self._offset_cache = {}   # (depth, line height) -> text left offset
         self._measure_cache = {}  # (text, width) -> (height, flags)
-        self._icon_cache = {}     # row key -> fallback icon
+        self._icon_cache = {}     # layer id -> fallback icon
         self._row_heights = {}    # row key -> height from the last full layout
         self._cache_generation = 0
 
@@ -674,7 +674,9 @@ class LayerColorDelegate(QStyledItemDelegate):
         # Cached: inspecting the layer's validity, CRS and provider costs about
         # 30 microseconds, and this runs per row on every relayout. The cache is
         # dropped whenever row heights are refreshed or a project is loaded.
-        cache_key = self._index_key(index)
+        # Keyed by layer, not by row: rows change places when layers are moved,
+        # added or removed, and the icon has to follow its layer.
+        cache_key = node.layerId()
         cached = self._icon_cache.get(cache_key)
         if cached is not None and cached[0] == self._cache_generation:
             return cached[1]
